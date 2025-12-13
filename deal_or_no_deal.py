@@ -2,6 +2,11 @@ import random
 
 
 class Box:
+    """
+    Represents one box in the Deal or No Deal game.
+    Each box has a number, a money value, and an opened status.
+    """
+
     def __init__(self, number, value):
         self.number = number
         self.value = value
@@ -13,27 +18,39 @@ class Box:
 
 
 class Banker:
+    """
+    Responsible for calculating the banker offer.
+    """
+
     def make_offer(self, remaining_values):
         return sum(remaining_values) / len(remaining_values)
 
 
 class DealOrNoDealGame:
+    """
+    Controls the overall game logic and flow.
+    """
+
     def __init__(self):
-       self.money_values = [
-    1, 5, 10, 25, 50, 75, 100, 200, 300, 400, 500,
-    750, 1000, 5000, 10000, 25000, 50000, 75000,
-    100000, 200000, 300000, 400000, 500000,
-    750000, 1000000, 0
-]
+        # 26 money values (must match number of boxes)
+        self.money_values = [
+            1, 5, 10, 25, 50, 75, 100, 200, 300, 400, 500,
+            750, 1000, 5000, 10000, 25000, 50000, 75000,
+            100000, 200000, 300000, 400000, 500000,
+            750000, 1000000, 0
+        ]
 
         random.shuffle(self.money_values)
 
+        # Create 26 boxes
         self.boxes = []
         for i in range(26):
             self.boxes.append(Box(i + 1, self.money_values[i]))
 
         self.banker = Banker()
         self.player_box = None
+
+        # Number of boxes opened per round
         self.rounds = [6, 5, 4, 3, 2] + [1] * 9
 
     def display_available_boxes(self):
@@ -56,7 +73,7 @@ class DealOrNoDealGame:
                     break
             except ValueError:
                 pass
-            print("Invalid choice. Try again.")
+            print("Invalid choice. Please try again.")
 
     def open_boxes(self, count):
         for _ in range(count):
@@ -65,13 +82,21 @@ class DealOrNoDealGame:
                 try:
                     choice = int(input("Choose a box to open: "))
                     box = self.boxes[choice - 1]
+
                     if not box.opened and box != self.player_box:
                         value = box.open_box()
                         print(f"Box {choice} contained ${value:,}")
                         break
                 except (ValueError, IndexError):
                     pass
-                print("Invalid box. Try again.")
+
+                print("Invalid box. Please try again.")
+
+    def reveal_remaining_boxes(self):
+        print("\nRemaining boxes:")
+        for box in self.boxes:
+            if not box.opened:
+                print(f"Box {box.number}: ${box.value:,}")
 
     def play(self):
         print("Welcome to Deal or No Deal!")
@@ -92,15 +117,10 @@ class DealOrNoDealGame:
                 self.reveal_remaining_boxes()
                 return
 
+        # If player never takes a deal
         final_value = self.player_box.open_box()
         print(f"\nYour box contained ${final_value:,}")
         print("Thanks for playing!")
-
-    def reveal_remaining_boxes(self):
-        print("\nRemaining boxes:")
-        for box in self.boxes:
-            if not box.opened:
-                print(f"Box {box.number}: ${box.value:,}")
 
 
 def main():
